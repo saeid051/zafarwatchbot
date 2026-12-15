@@ -12,7 +12,6 @@ TOKEN = os.getenv('TELEGRAM_BOT_TOKEN')
 ADMIN_IDS = [int(x) for x in os.getenv('ADMIN_IDS', '0').split(',') if x.strip().isdigit()]
 
 system_status = {'is_monitoring': False, 'start_time': None, 'checks_count': 0, 'last_check': None}
-monitor_task_ref = None
 
 async def monitor_loop(context: ContextTypes.DEFAULT_TYPE):
     while system_status['is_monitoring']:
@@ -43,7 +42,6 @@ async def status_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(text, parse_mode='Markdown')
 
 async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    global monitor_task_ref
     query = update.callback_query
     await query.answer()
     if query.data == 'status':
@@ -52,7 +50,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         if not system_status['is_monitoring']:
             system_status['is_monitoring'] = True
             system_status['start_time'] = datetime.now()
-            monitor_task_ref = asyncio.create_task(monitor_loop(context))
+            context.application.create_task(monitor_loop(context))
         await query.edit_message_text("✅ مانیتورینگ شروع شد!")
     elif query.data == 'stop_watch':
         system_status['is_monitoring'] = False
@@ -62,6 +60,11 @@ def main():
     if not TOKEN:
         logger.error("❌ TELEGRAM_BOT_TOKEN تنظیم نشده است.")
         return
+    
+    # ساخت event loop برای Python 3.14
+    loop = asyncio.new_event_loop()
+    asyncio.set_event_loop(loop)
+    
     app = Application.builder().token(TOKEN).build()
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("status", status_cmd))
