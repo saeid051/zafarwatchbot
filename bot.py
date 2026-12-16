@@ -8,8 +8,7 @@ from telegram.ext import Application, CommandHandler, CallbackQueryHandler, Cont
 logging.basicConfig(format='%(asctime)s - %(name)s - %(levelname)s - %(message)s', level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-TOKEN = os.getenv('TELEGRAM_BOT_TOKEN')
-ADMIN_IDS = [int(x) for x in os.getenv('ADMIN_IDS', '0').split(',') if x.strip().isdigit()]
+TOKEN = "9156083535:AAH0AKuyh3UM6CHIgLsXXaIanWjHpwUD-tg"
 
 system_status = {'is_monitoring': False, 'start_time': None, 'checks_count': 0, 'last_check': None}
 
@@ -58,10 +57,9 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 def main():
     if not TOKEN:
-        logger.error("❌ TELEGRAM_BOT_TOKEN تنظیم نشده است.")
+        logger.error("❌ توکن ربات تنظیم نشده است.")
         return
     
-    # ساخت event loop برای Python 3.14
     loop = asyncio.new_event_loop()
     asyncio.set_event_loop(loop)
     
@@ -69,8 +67,4 @@ def main():
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("status", status_cmd))
     app.add_handler(CallbackQueryHandler(button_handler))
-    logger.info("✅ ربات ZafarWatchBot در حال اجرا است...")
-    app.run_polling(allowed_updates=Update.ALL_TYPES)
-
-if __name__ == '__main__':
-    main()
+    logger.info("✅ ربات ZafarWatchBot در حال اجرا است...
